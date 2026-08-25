@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pengaturan Google Translate Extension</title>
+  <style>
+    :root {
+      --primary: #1a73e8;
+      --primary-hover: #1557b0;
+      --bg: #f8f9fa;
+      --card-bg: #ffffff;
+      --text: #202124;
+      --text-muted: #5f6368;
+      --border: #dadce0;
+      --success: #1e8e3e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      padding: 40px 16px;
+      min-height: 100vh;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+      background: var(--card-bg);
+      border-radius: 12px;
+      padding: 32px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      border: 1px solid var(--border);
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header svg {
+      width: 32px;
+      height: 32px;
+      fill: var(--primary);
+    }
+
+    .header h1 {
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    select {
+      width: 100%;
+      padding: 10px 14px;
+      font-size: 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      outline: none;
+      background-color: #fff;
+      color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.15);
+    }
+
+    .btn-save {
+      width: 100%;
+      padding: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #ffffff;
+      background-color: var(--primary);
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-save:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .status-message {
+      margin-top: 14px;
+      font-size: 13px;
+      text-align: center;
+      color: var(--success);
+      font-weight: 500;
+      opacity: 0;
+      transition: opacity 0.2s ease-in-out;
+    }
+
+    .status-message.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <svg viewBox="0 0 24 24"><path d="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/></svg>
+      <h1>Pengaturan Terjemahan</h1>
+    </div>
+
+    <div class="form-group">
+      <label for="targetLang">Bahasa Target Utama</label>
+      <div class="hint">Teks yang diblok akan otomatis diterjemahkan ke bahasa ini:</div>
+      <select id="targetLang">
+        <option value="id">Bahasa Indonesia</option>
+        <option value="en">English (Inggris)</option>
+        <option value="ja">日本語 (Jepang)</option>
+        <option value="ko">한국어 (Korea)</option>
+        <option value="zh-CN">中文 (Mandarin Sederhana)</option>
+        <option value="zh-TW">中文 (Mandarin Tradisional)</option>
+        <option value="ar">العربية (Arab)</option>
+        <option value="es">Español (Spanyol)</option>
+        <option value="fr">Français (Prancis)</option>
+        <option value="de">Deutsch (Jerman)</option>
+        <option value="ru">Русский (Rusia)</option>
+        <option value="pt">Português (Portugis)</option>
+        <option value="it">Italiano (Italia)</option>
+        <option value="nl">Nederlands (Belanda)</option>
+        <option value="tr">Türkçe (Turki)</option>
+        <option value="vi">Tiếng Việt (Vietnam)</option>
+        <option value="th">ไทย (Thailand)</option>
+      </select>
+    </div>
+
+    <button id="saveBtn" class="btn-save">Simpan Pengaturan</button>
+    <div id="statusMsg" class="status-message">Pengaturan berhasil disimpan!</div>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>

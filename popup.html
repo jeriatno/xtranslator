@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Google Translate</title>
+  <style>
+    :root {
+      --primary: #1a73e8;
+      --primary-hover: #1557b0;
+      --bg: #ffffff;
+      --text: #202124;
+      --text-muted: #5f6368;
+      --border: #e0e0e0;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 280px;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--primary);
+    }
+    .header svg { width: 20px; height: 20px; fill: currentColor; }
+    .form-group { margin-bottom: 12px; }
+    label { font-size: 11px; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 4px; text-transform: uppercase; }
+    select {
+      width: 100%;
+      padding: 8px 10px;
+      font-size: 13px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      outline: none;
+      background: #fff;
+    }
+    .btn-group { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+    .btn {
+      width: 100%;
+      padding: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary {
+      background: #f1f3f4;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-secondary:hover { background: #e8eaed; }
+    .btn-link {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 11px;
+      margin-top: 8px;
+      cursor: pointer;
+      text-decoration: underline;
+      text-align: center;
+    }
+    .btn-link:hover { color: var(--primary); }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <svg viewBox="0 0 24 24"><path d="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/></svg>
+    <span>Google Translate</span>
+  </div>
+
+  <div class="form-group">
+    <label for="popupTargetLang">Terjemahkan ke</label>
+    <select id="popupTargetLang">
+      <option value="id">Bahasa Indonesia</option>
+      <option value="en">English (Inggris)</option>
+      <option value="ja">日本語 (Jepang)</option>
+      <option value="ko">한국어 (Korea)</option>
+      <option value="zh-CN">中文 (Mandarin Sederhana)</option>
+      <option value="zh-TW">中文 (Mandarin Tradisional)</option>
+      <option value="ar">العربية (Arab)</option>
+      <option value="es">Español (Spanyol)</option>
+      <option value="fr">Français (Prancis)</option>
+      <option value="de">Deutsch (Jerman)</option>
+      <option value="ru">Русский (Rusia)</option>
+      <option value="pt">Português (Portugis)</option>
+      <option value="it">Italiano (Italia)</option>
+      <option value="nl">Nederlands (Belanda)</option>
+      <option value="tr">Türkçe (Turki)</option>
+      <option value="vi">Tiếng Việt (Vietnam)</option>
+      <option value="th">ไทย (Thailand)</option>
+    </select>
+  </div>
+
+  <div class="btn-group">
+    <button id="btnTranslatePage" class="btn btn-primary">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+      Terjemahkan Halaman Ini
+    </button>
+    <button id="btnRestorePage" class="btn btn-secondary">
+      Kembalikan Teks Asli
+    </button>
+    <button id="btnOpenOptions" class="btn-link">Buka Pengaturan Lengkap</button>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
