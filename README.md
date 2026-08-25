@@ -52,11 +52,8 @@ translator/
 1. Open Google Chrome and navigate to `chrome://extensions/`.
 2. Enable **Developer mode** toggle in the top-right corner.
 3. Click the **Load unpacked** button in the top-left corner.
-4. Select the `translator` directory:
-   ```text
-   /Users/iwanjeriatno/Sites/JERI/public/extentions/translator
-   ```
-5. The extension is now installed and active across all web pages.
+5. Select this project directory (`translator`).
+6. The extension is now installed and active across all web pages.
 
 ---
 
