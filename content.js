@@ -10,16 +10,60 @@
   let isPageTranslated = false;
   let originalNodesData = [];
 
-  // Muat opsi bahasa target
-  chrome.storage.sync.get(["targetLang"], (res) => {
-    if (res.targetLang) currentTargetLang = res.targetLang;
-  });
+  function isExtensionValid() {
+    return typeof chrome !== "undefined" && chrome.runtime && !!chrome.runtime.id;
+  }
 
-  chrome.storage.onChanged.addListener((changes, namespace) => {
-    if (namespace === "sync" && changes.targetLang) {
-      currentTargetLang = changes.targetLang.newValue;
+  // Muat opsi bahasa target secara aman
+  if (isExtensionValid() && chrome.storage && chrome.storage.sync) {
+    try {
+      chrome.storage.sync.get(["targetLang"], (res) => {
+        if (res && res.targetLang) currentTargetLang = res.targetLang;
+      });
+
+      chrome.storage.onChanged.addListener((changes, namespace) => {
+        if (namespace === "sync" && changes.targetLang) {
+          currentTargetLang = changes.targetLang.newValue;
+        }
+      });
+    } catch (e) {
+      console.warn("XTranslator: Storage init skipped:", e);
     }
-  });
+  }
+
+  function safeSendMessage(message, callback) {
+    if (!isExtensionValid()) {
+      console.warn("XTranslator: Konteks ekstensi terputus (ekstensi baru saja di-reload). Silakan refresh tab web ini.");
+      if (callback) {
+        callback({
+          success: false,
+          error: "Ekstensi baru saja di-reload. Silakan muat ulang (refresh) tab halaman web ini."
+        });
+      }
+      return;
+    }
+
+    try {
+      chrome.runtime.sendMessage(message, (response) => {
+        if (chrome.runtime.lastError) {
+          console.warn("XTranslator:", chrome.runtime.lastError.message);
+          if (callback) {
+            callback({ success: false, error: chrome.runtime.lastError.message });
+          }
+          return;
+        }
+        if (callback) callback(response);
+      });
+    } catch (err) {
+      console.warn("XTranslator: Extension context invalidated.", err);
+      if (callback) {
+        callback({
+          success: false,
+          error: "Ekstensi baru saja di-reload. Silakan muat ulang (refresh) tab halaman web ini."
+        });
+      }
+    }
+  }
 
   function initShadowDOM() {
     if (rootContainer) return;
@@ -240,6 +284,43 @@
         background: #e8eaed;
         color: #202124;
       }
+      /* === FLOATING TRIGGER BUTTON === */
+      .translator-trigger-btn {
+        pointer-events: auto;
+        position: absolute;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: #ffffff;
+        border: 1px solid rgba(0, 0, 0, 0.12);
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16), 0 1px 3px rgba(0, 0, 0, 0.08);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 2147483647;
+        padding: 0;
+        opacity: 0;
+        transform: scale(0.6) translateY(2px);
+        transition: transform 0.16s cubic-bezier(0.18, 0.89, 0.32, 1.28), opacity 0.16s ease, background 0.15s, box-shadow 0.15s;
+        user-select: none;
+      }
+      .translator-trigger-btn.visible {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+      .translator-trigger-btn:hover {
+        background: #f8fafd;
+        border-color: #1a73e8;
+        box-shadow: 0 4px 12px rgba(26, 115, 232, 0.28), 0 2px 4px rgba(0, 0, 0, 0.1);
+        transform: scale(1.1) translateY(0);
+      }
+      .translator-trigger-btn svg {
+        width: 16px;
+        height: 16px;
+        fill: #1a73e8;
+        pointer-events: none;
+      }
     `;
 
     shadowRoot.appendChild(style);
@@ -247,8 +328,102 @@
   }
 
   // ==========================================
-  // SELECTION TOOLTIP LOGIC
+  // SELECTION TOOLTIP & TRIGGER LOGIC
   // ==========================================
+  let triggerBtnEl = null;
+  let selectedTextForTrigger = "";
+
+  function removeTriggerBtn() {
+    if (triggerBtnEl) {
+      triggerBtnEl.classList.remove("visible");
+      const elToRemove = triggerBtnEl;
+      triggerBtnEl = null;
+      setTimeout(() => {
+        if (elToRemove && elToRemove.parentNode) elToRemove.remove();
+      }, 160);
+    }
+  }
+
+  function showTriggerBtn(x, y, text) {
+    initShadowDOM();
+    removeTriggerBtn();
+    removeTooltip();
+
+    selectedTextForTrigger = text;
+    triggerBtnEl = document.createElement("button");
+    triggerBtnEl.className = "translator-trigger-btn";
+    triggerBtnEl.setAttribute("title", "Terjemahkan dengan Google Translate");
+    triggerBtnEl.innerHTML = `
+      <svg viewBox="0 0 24 24"><path d="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/></svg>
+    `;
+    shadowRoot.appendChild(triggerBtnEl);
+
+    const btnSize = 28;
+    const pageX = x + window.scrollX;
+    const pageY = y + window.scrollY;
+
+    let posX = pageX + 4;
+    let posY = pageY + 4;
+
+    if (x + btnSize > window.innerWidth - 12) {
+      posX = window.innerWidth - btnSize - 12 + window.scrollX;
+    }
+    if (posX < window.scrollX + 12) {
+      posX = window.scrollX + 12;
+    }
+    if (y + btnSize > window.innerHeight - 12) {
+      posY = pageY - btnSize - 6;
+    }
+
+    triggerBtnEl.style.left = `${posX}px`;
+    triggerBtnEl.style.top = `${posY}px`;
+
+    requestAnimationFrame(() => {
+      if (triggerBtnEl) triggerBtnEl.classList.add("visible");
+    });
+
+    triggerBtnEl.addEventListener("mousedown", (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+    });
+
+    triggerBtnEl.addEventListener("click", (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      const textToTranslate = selectedTextForTrigger;
+      const targetX = lastSelectionCoords.x;
+      const targetY = lastSelectionCoords.y;
+      removeTriggerBtn();
+      executeTranslation(targetX, targetY, textToTranslate);
+    });
+  }
+
+  function executeTranslation(x, y, text) {
+    showTooltip(x, y, text, renderLoading(text));
+
+    safeSendMessage(
+      { action: "translate", text: text, targetLang: currentTargetLang },
+      (response) => {
+        if (!tooltipEl) return;
+        if (response && response.success) {
+          tooltipEl.innerHTML = renderResult(
+            text,
+            response.translatedText,
+            response.detectedLang || "auto",
+            currentTargetLang
+          );
+          bindTooltipEvents(text);
+        } else {
+          tooltipEl.innerHTML = renderError(
+            text,
+            response?.error || "Gagal menerjemahkan teks."
+          );
+          bindTooltipEvents(text);
+        }
+      }
+    );
+  }
+
   function removeTooltip() {
     if (tooltipEl) {
       tooltipEl.classList.remove("visible");
@@ -413,14 +588,24 @@
     return div.innerHTML;
   }
 
+  document.addEventListener("mousedown", (e) => {
+    if (!isExtensionValid()) return;
+    if (rootContainer && rootContainer.contains(e.target)) return;
+    removeTriggerBtn();
+    removeTooltip();
+  });
+
   document.addEventListener("mouseup", (e) => {
+    if (!isExtensionValid()) return;
     if (rootContainer && rootContainer.contains(e.target)) return;
 
     setTimeout(() => {
+      if (!isExtensionValid()) return;
       const selection = window.getSelection();
       const text = selection ? selection.toString().trim() : "";
 
       if (!text || text.length === 0) {
+        removeTriggerBtn();
         removeTooltip();
         return;
       }
@@ -435,44 +620,17 @@
           y: rect.bottom
         };
 
-        showTooltip(
-          lastSelectionCoords.x,
-          lastSelectionCoords.y,
-          text,
-          renderLoading(text)
-        );
-
-        chrome.runtime.sendMessage(
-          { action: "translate", text: text, targetLang: currentTargetLang },
-          (response) => {
-            if (chrome.runtime.lastError) {
-              console.warn("XTranslator:", chrome.runtime.lastError.message);
-              return;
-            }
-            if (!tooltipEl) return;
-            if (response && response.success) {
-              tooltipEl.innerHTML = renderResult(
-                text,
-                response.translatedText,
-                response.detectedLang || "auto",
-                currentTargetLang
-              );
-              bindTooltipEvents(text);
-            } else {
-              tooltipEl.innerHTML = renderError(
-                text,
-                response?.error || "Gagal menerjemahkan teks."
-              );
-              bindTooltipEvents(text);
-            }
-          }
-        );
+        showTriggerBtn(rect.right, rect.bottom, text);
       }
     }, 10);
   });
 
   document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") removeTooltip();
+    if (!isExtensionValid()) return;
+    if (e.key === "Escape") {
+      removeTriggerBtn();
+      removeTooltip();
+    }
   });
 
   // ==========================================
@@ -589,7 +747,7 @@
 
       try {
         const response = await new Promise((resolve) => {
-          chrome.runtime.sendMessage(
+          safeSendMessage(
             { action: "translateBatch", texts: sliceTexts, targetLang: targetLang },
             resolve
           );

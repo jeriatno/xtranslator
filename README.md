@@ -14,9 +14,9 @@
   - Interactive top banner with real-time translation progress indicator.
   - **"Restore Original"** button to revert page text back to the original language in a single click.
   - Accessible via the **Toolbar Popup** or **Right-Click Context Menu**.
-- **💬 Instant Selection Tooltip**:
-  - Floating popup tooltip appears automatically near the cursor when text is selected on any web page.
-  - Built-in **Text-to-Speech (TTS)** pronunciation and one-click copy button.
+- **💬 Floating Translation Trigger**:
+  - Floating translator icon appears neatly near selected text without auto-translating unexpectedly.
+  - Click the icon to instantly view the translation card with **Text-to-Speech (TTS)** pronunciation and one-click copy.
 - **🖱️ Context Menu Integration**:
   - *Translate This Text* (on selected text).
   - *Translate Entire Page* (on any page background).
